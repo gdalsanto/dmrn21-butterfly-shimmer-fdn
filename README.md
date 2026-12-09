@@ -1,6 +1,6 @@
 # Giving Wings to Shimmer Feedback Delay Networks
 
-Companion repository for the abstract submitted to the Digital Music Research Network one-day workshop (DMRN+21), King's College London, 11 December 2026. See [`abstract.pdf`](abstract.pdf).
+Companion repository for the abstract submitted to the Digital Music Research Network one-day workshop (DMRN+21), King's College London, 11 December 2026. See [`extended_abstract.pdf`](extended_abstract.pdf).
 
 A stereo algorithm that combines time-varying operations and lossless parametric matrices in two coupled feedback delay networks (FDNs) [1] to produce an evolving shimmer reverberation effect. It builds on two papers presented at DAFx26:
 

@@ -43,7 +43,7 @@ Per sample, $\mathbf s_\text{S}(n)$ are the delay-line outputs of FDN<sub>S</sub
 \end{aligned}
 ```
 
-with $\boldsymbol\gamma_\text{S} = \cos\boldsymbol\theta_\text{SO}$, $\boldsymbol\gamma_\text{O} = \sin\boldsymbol\theta_\text{SO}$, $\widetilde{\mathbf\Gamma}_\text{H}(z) = (1 - a_\text{H}) \mathbf\Gamma_\text{H}(z) + a_\text{H}$, and $\mathbf\Psi_\text{S}$, $\mathbf\Psi_\text{H}(n)$ as in [Feedback matrices](#feedback-matrices). As in the paper and the block diagram, the FDN<sub>S</sub> equation leaves out the anti-aliasing lowpass ahead of the PS and the dc blocker after it.
+with $\boldsymbol\gamma_\text{S} = \cos\boldsymbol\theta_\text{SO}$, $\boldsymbol\gamma_\text{O} = \sin\boldsymbol\theta_\text{SO}$, $`\widetilde{\mathbf\Gamma}_\text{H}(z) = (1 - a_\text{H}) \mathbf\Gamma_\text{H}(z) + a_\text{H}`$, and $\mathbf\Psi_\text{S}$, $\mathbf\Psi_\text{H}(n)$ as in [Feedback matrices](#feedback-matrices). As in the paper and the block diagram, the FDN<sub>S</sub> equation leaves out the anti-aliasing lowpass ahead of the PS and the dc blocker after it.
 
 ### Implementation details
 
@@ -103,13 +103,13 @@ The two couplings do different things:
 The lines of FDN<sub>H</sub> are interleaved: in 0-based indexing, the even lines form the hold half H and the odd lines form the open half O. The innermost kernel $\mathbf K_1$ therefore pairs every open line with a hold line, and $\theta_{\text{H},1}$ is the only angle that exchanges energy between the halves. Following [3], the hold amount $0 \le a_\text{H} \le 1$ (`hold_amount`) does two things:
 
 1. It scales that angle to $(1 - a_\text{H}) \theta_{\text{H},1}(n)$.
-2. It fades the attenuation filters of the hold half to unity, $\widetilde{\mathbf\Gamma}_\text{H}(z) = (1 - a_\text{H}) \mathbf\Gamma_\text{H}(z) + a_\text{H}$, which is the lower branch of the block diagram.
+2. It fades the attenuation filters of the hold half to unity, $`\widetilde{\mathbf\Gamma}_\text{H}(z) = (1 - a_\text{H}) \mathbf\Gamma_\text{H}(z) + a_\text{H}`$, which is the lower branch of the block diagram.
 
 <p align="center"><img src="figures/hold_mode.png" width="100%" alt="Psi_H(n) with lines reordered as open then hold, for hold amounts 0, 0.5 and 1. The off-diagonal blocks fade out and vanish at 1."></p>
 <p align="center"><em>Ψ<sub>H</sub>(n) for three hold amounts, with rows and columns reordered so that the open half O comes first and the hold half H second. The off-diagonal blocks exchange energy between the halves and vanish at a<sub>H</sub> = 1.</em></p>
 
 - **At $a_\text{H} = 0$**, $\theta_{\text{H},1}$ stays near $\pi/4$, so the two halves mix equally on average and FDN<sub>H</sub> behaves as one 16-line reverberator, decaying as set by $\mathbf\Gamma_\text{O}(z)$ and $\mathbf\Gamma_\text{H}(z)$.
-- **For $0 < a_\text{H} < 1$**, less energy crosses between the halves and the hold half decays more slowly.
+- **For $0 \lt a_\text{H} \lt 1$**, less energy crosses between the halves and the hold half decays more slowly.
 - **At $a_\text{H} = 1$**, $\mathbf K_1 = \mathbf I$, and $\mathbf\Psi_\text{H}$ becomes block diagonal. The hold half is decoupled from the open half, it is lossless (an orthogonal matrix and unity filters), and it receives no input, because FDN<sub>S</sub> feeds only the open half. It sustains its content indefinitely. The LFOs keep moving the inner angles of its matrix, so the frozen sound keeps changing slowly. Meanwhile, the open half keeps receiving new tones from FDN<sub>S</sub> and decaying normally, so you can keep playing over the frozen tones.
 
 FDN<sub>H</sub> is passive for every $a_\text{H}$ and every angle trajectory: $\mathbf\Psi_\text{H}(n)$ is always orthogonal, and $\lvert(1 - a_\text{H}) \Gamma_{\text{H},i}(e^{j\omega}) + a_\text{H}\rvert \le 1$ whenever $\lvert\Gamma_{\text{H},i}(e^{j\omega})\rvert \le 1$. Hold can therefore be engaged and released at any time. In the implementation, $a_\text{H}$ follows a 0.5 s S-shaped ramp so that the transition is click-free.
@@ -149,7 +149,7 @@ net.stored_energy()        # {"S": ..., "O": ..., "H": ...}: FDN_S, open half, h
 |---|---|---|---|
 | `shift_time` | $T_\text{S}$ | 3 s | shift time: FDN<sub>S</sub> decays by 60 dB in $T_\text{S}$, i.e. how long the tones climb (0 = no shift, `inf` = classic shimmer) |
 | `transposition` | $T_\text{st,L/R}$ | (12, 12) st | transposition per pass, (left, right); a scalar sets both |
-| `t60_dc` | $T_{60,\text{dc}}$ | 8 s | reverberation time of FDN<sub>H</sub> at dc (and of FDN<sub>S</sub> when $T_\text{S} > T_{60,\text{dc}}$) |
+| `t60_dc` | $T_{60,\text{dc}}$ | 8 s | reverberation time of FDN<sub>H</sub> at dc (and of FDN<sub>S</sub> when $T_\text{S} \gt T_{60,\text{dc}}$) |
 | `t60_ny` | $T_{60,\text{Ny}}$ | 4 s | reverberation time of FDN<sub>H</sub> at the Nyquist frequency |
 | `hold_amount` | $a_\text{H}$ | 0 | hold amount, 0 to 1 |
 | `mod_depth`, `mod_rate` | $d$, $f_\text{mod}$ | 0.05π, 0.3 Hz | depth and rate of the LFOs on $\mathbf\Psi_\text{H}$'s inner kernel angles |
